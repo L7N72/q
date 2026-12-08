@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini</title>
+    
+    <!-- خطوط جوجل العربية والإنجليزية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- أيقونات Google Material Symbols -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0" />
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Marked.js لتحويل Markdown و Highlight.js لتلوين الأكواد -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Arabic"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        gemini: {
+                            bgDark: '#131314',
+                            sidebarDark: '#1e1f20',
+                            surfaceDark: '#1e1f20',
+                            hoverDark: '#282a2c',
+                            borderDark: '#333537',
+                            textDark: '#e3e3e3',
+                            subtextDark: '#c4c7c5',
+                            
+                            bgLight: '#ffffff',
+                            sidebarLight: '#f0f4f9',
+                            surfaceLight: '#f0f4f9',
+                            hoverLight: '#e3e8ee',
+                            borderLight: '#dde3ea',
+                            textLight: '#1f1f1f',
+                            subtextLight: '#444746',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        /* تدرج ألوان Gemini الشهير */
+        .gemini-gradient-text {
+            background: linear-gradient(74deg, #4285f4 0%, #9b72cb 35%, #d96570 70%, #d96570 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gemini-sparkle-gradient {
+            fill: url(#gemini-grad);
+        }
+
+        /* شريط التمرير الأنيق */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(150, 150, 150, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(150, 150, 150, 0.45);
+        }
+
+        /* تنسيق محتوى ردود الذكاء الاصطناعي */
+        .prose-gemini p {
+            margin-bottom: 0.9rem;
+            line-height: 1.75;
+        }
+        .prose-gemini ul, .prose-gemini ol {
+            margin-bottom: 1rem;
+            padding-right: 1.5rem;
+        }
+        .prose-gemini ul { list-style-type: disc; }
+        .prose-gemini ol { list-style-type: decimal; }
+        .prose-gemini li { margin-bottom: 0.4rem; line-height: 1.7; }
+        .prose-gemini h1, .prose-gemini h2, .prose-gemini h3 {
+            font-weight: 600;
+            margin-top: 1.25rem;
+            margin-bottom: 0.6rem;
+        }
+        .prose-gemini pre {
+            background: #1e1f20 !important;
+            border: 1px solid #333537;
+            border-radius: 14px;
+            padding: 0;
+            margin: 1rem 0;
+            overflow: hidden;
+            direction: ltr;
+            text-align: left;
+        }
+        .prose-gemini code:not(pre code) {
+            background: rgba(130, 130, 130, 0.18);
+            padding: 0.15rem 0.4rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88em;
+            direction: ltr;
+            display: inline-block;
+        }
+        .prose-gemini table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.92rem;
+        }
+        .prose-gemini th, .prose-gemini td {
+            border: 1px solid rgba(150, 150, 150, 0.25);
+            padding: 0.6rem 0.85rem;
+            text-align: right;
+        }
+        .prose-gemini th {
+            background: rgba(150, 150, 150, 0.1);
+            font-weight: 600;
+        }
+
+        /* تأثير نبض Gemini Live */
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); filter: blur(28px) brightness(1); }
+            50% { transform: scale(1.18); filter: blur(36px) brightness(1.3); }
+        }
+        .live-orb {
+            background: radial-gradient(circle, #4285f4 0%, #9b72cb 45%, #d96570 80%, transparent 100%);
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+        .live-orb.speaking {
+            animation: pulseGlow 0.9s infinite ease-in-out;
+        }
+
+        /* نجمة Gemini الدوارة أثناء التحميل */
+        @keyframes sparkleSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.15); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .thinking-star {
+            animation: sparkleSpin 2.2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gemini-bgLight dark:bg-gemini-bgDark text-gemini-textLight dark:text-gemini-textDark transition-colors duration-200 select-none md:select-auto">
+
+    <!-- تعريف تدرج SVG لأيقونة Gemini -->
+    <svg width="0" height="0" class="hidden">
+        <defs>
+            <linearGradient id="gemini-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4285f4" />
+                <stop offset="50%" stop-color="#9b72cb" />
+                <stop offset="100%" stop-color="#d96570" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div class="flex h-screen w-screen overflow-hidden">
+
+        <!-- القائمة الجانبية (مطابقة لتصميم Gemini) -->
+        <aside id="sidebar" class="w-72 bg-gemini-sidebarLight dark:bg-gemini-sidebarDark flex flex-col justify-between transition-all duration-300 z-30 fixed md:relative h-full -translate-x-full md:translate-x-0 right-0 md:right-auto border-l border-gemini-borderLight dark:border-transparent">
+            <div class="p-3">
+                <!-- زر القائمة + محادثة جديدة -->
+                <div class="flex items-center justify-between mb-4">
+                    <button onclick="toggleSidebar()" class="p-2.5 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-gemini-subtextLight dark:text-gemini-subtextDark transition" title="إخفاء القائمة">
+                        <span class="material-symbols-rounded text-[22px] block">menu</span>
+                    </button>
+                </div>
+
+                <button onclick="startNewChat()" class="flex items-center gap-3 px-4 py-2.5 rounded-full bg-gemini-hoverLight/80 dark:bg-[#282a2c] hover:bg-gemini-hoverLight dark:hover:bg-[#333537] text-sm font-medium transition w-fit text-gemini-textLight dark:text-gemini-textDark">
+                    <span class="material-symbols-rounded text-[20px]">add</span>
+                    <span>محادثة جديدة</span>
+                </button>
+
+                <!-- سجل المحادثات -->
+                <div class="mt-6">
+                    <p class="px-3 text-xs font-medium text-gemini-subtextLight dark:text-gemini-subtextDark mb-2">الأخيرة</p>
+                    <div id="chatHistoryList" class="space-y-1 max-h-[55vh] overflow-y-auto pr-1">
+                        <!-- يتم تعبئتها تلقائياً -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- أسفل القائمة الجانبية -->
+            <div class="p-3 space-y-1 border-t border-gemini-borderLight dark:border-gemini-borderDark/50">
+                <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-sm transition text-right">
+                    <span class="material-symbols-rounded text-[20px]">settings</span>
+                    <span>الإعدادات ومفتاح API</span>
+                </button>
+                <button onclick="toggleTheme()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-sm transition text-right">
+                    <span id="themeIcon" class="material-symbols-rounded text-[20px]">light_mode</span>
+                    <span id="themeText">الوضع النهاري</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="flex-1 flex flex-col h-full relative min-w-0">
+            
+            <!-- الشريط العلوي (Top Header) -->
+            <header class="flex items-center justify-between px-4 py-3 z-20">
+                <div class="flex items-center gap-2">
+                    <button id="mobileMenuBtn" onclick="toggleSidebar()" class="p-2 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark md:hidden">
+                        <span class="material-symbols-rounded text-[22px] block">menu</span>
+                    </button>
+                    <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark cursor-pointer transition">
+                        <span class="text-xl font-medium tracking-tight">Gemini</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-gemini-surfaceLight dark:bg-gemini-surfaceDark text-gemini-subtextLight dark:text-gemini-subtextDark font-medium">2.5 Flash</span>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم السريعة يمين/يسار -->
+                <div class="flex items-center gap-2">
+                    <!-- زر مشاركة الشاشة المباشرة -->
+                    <button id="headerScreenBtn" onclick="toggleScreenShare()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-gemini-surfaceLight dark:bg-gemini-surfaceDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark border border-gemini-borderLight dark:border-gemini-borderDark transition" title="مشاركة الشاشة ليتعرف عليها المساعد">
+                        <span class="material-symbols-rounded text-[18px] text-blue-400">present_to_all</span>
+                        <span class="hidden sm:inline">مشاركة الشاشة</span>
+                    </button>
+
+                    <!-- صورة الحساب -->
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                        AI
+                    </div>
+                </div>
+            </header>
+
+            <!-- نافذة معاينة مشاركة الشاشة العائمة (Floating Screen Share Preview) -->
+            <div id="screenShareFloating" class="hidden fixed top-16 left-5 z-40 w-64 sm:w-72 rounded-2xl overflow-hidden shadow-2xl border border-gemini-borderLight dark:border-gemini-borderDark bg-gemini-surfaceLight dark:bg-gemini-surfaceDark transition-all">
+                <div class="relative aspect-video bg-black">
+                    <video id="screenVideo" autoplay playsinline muted class="w-full h-full object-contain"></video>
+                    <div class="absolute top-2 right-2 flex items-center gap-1.5 bg-black/70 backdrop-blur-md text-white text-[11px] px-2.5 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                        <span>بث الشاشة مباشر</span>
+                    </div>
+                    <button onclick="stopScreenShare()" class="absolute top-2 left-2 bg-red-600/90 hover:bg-red-600 text-white p-1 rounded-full transition" title="إيقاف المشاركة">
+                        <span class="material-symbols-rounded text-[16px] block">close</span>
+                    </button>
+                </div>
+                <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-gemini-subtextLight dark:text-gemini-subtextDark truncate">يرى المساعد شاشتك الآن</span>
+                    <button onclick="askAboutScreenNow()" class="px-2.5 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-medium shrink-0 transition">
+                        اسأل عن الشاشة
+                    </button>
+                </div>
+            </div>
+
+            <!-- منطقة المحادثة -->
+            <div id="chatContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 pb-40">
+                <div class="max-w-3xl mx-auto h-full flex flex-col">
+                    
+                    <!-- شاشة الترحيب الرئيسية (تختفي عند بدء المحادثة) -->
+                    <div id="welcomeScreen" class="my-auto py-8">
+                        <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight mb-2">
+                            <span class="gemini-gradient-text">مرحباً بك</span>
+                        </h1>
+                        <p class="text-2xl sm:text-3xl font-medium text-gemini-subtextLight/70 dark:text-gemini-subtextDark/60 mb-10">
+                            كيف يمكنني مساعدتك اليوم؟
+                        </p>
+
+                        <!-- بطاقات الاقتراحات السريعة -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                            <button onclick="toggleScreenShare()" class="p-4 rounded-2xl bg-gemini-surfaceLight dark:bg-gemini-surfaceDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-right flex flex-col justify-between h-36 transition group">
+                                <span class="text-sm font-medium leading-relaxed">شارك شاشتك الآن لأساعدك في حل مشكلة أو شرح ما يظهر أمامك</span>
+                                <div class="self-end p-2 rounded-full bg-gemini-bgLight dark:bg-gemini-bgDark group-hover:scale-105 transition">
+                                    <span class="material-symbols-rounded text-[20px] text-blue-400 block">present_to_all</span>
+                                </div>
+                            </button>
+
+                            <button onclick="triggerImageUpload()" class="p-4 rounded-2xl bg-gemini-surfaceLight dark:bg-gemini-surfaceDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-right flex flex-col justify-between h-36 transition group">
+                                <span class="text-sm font-medium leading-relaxed">ارفع صورة وسأقوم بتحليلها واستخراج النصوص أو شرح محتواها</span>
+                                <div class="self-end p-2 rounded-full bg-gemini-bgLight dark:bg-gemini-bgDark group-hover:scale-105 transition">
+                                    <span class="material-symbols-rounded text-[20px] text-purple-400 block">add_photo_alternate</span>
+                                </div>
+                            </button>
+
+                            <button onclick="usePrompt('اكتب لي كود موقع متكامل مع شرح طريقة عمله خطوة بخطوة')" class="p-4 rounded-2xl bg-gemini-surfaceLight dark:bg-gemini-surfaceDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-right flex flex-col justify-between h-36 transition group">
+                                <span class="text-sm font-medium leading-relaxed">كتابة وتطوير الأكواد البرمجية وحل الأخطاء بأسلوب احترافي</span>
+                                <div class="self-end p-2 rounded-full bg-gemini-bgLight dark:bg-gemini-bgDark group-hover:scale-105 transition">
+                                    <span class="material-symbols-rounded text-[20px] text-emerald-400 block">code</span>
+                                </div>
+                            </button>
+
+                            <button onclick="openLiveVoiceModal()" class="p-4 rounded-2xl bg-gemini-surfaceLight dark:bg-gemini-surfaceDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-right flex flex-col justify-between h-36 transition group">
+                                <span class="text-sm font-medium leading-relaxed">تحدث معي صوتياً بشكل مباشر في وضع المحادثة الحية</span>
+                                <div class="self-end p-2 rounded-full bg-gemini-bgLight dark:bg-gemini-bgDark group-hover:scale-105 transition">
+                                    <span class="material-symbols-rounded text-[20px] text-rose-400 block">graphic_eq</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- رسائل المحادثة -->
+                    <div id="messagesList" class="space-y-6 py-4 hidden"></div>
+                </div>
+            </div>
+
+            <!-- شريط الإدخال العائم في الأسفل (Gemini Floating Pill Prompt Box) -->
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-gemini-bgLight via-gemini-bgLight to-transparent dark:from-gemini-bgDark dark:via-gemini-bgDark pt-6 pb-3 px-4">
+                <div class="max-w-3xl mx-auto">
+                    
+                    <div class="bg-gemini-surfaceLight dark:bg-gemini-surfaceDark rounded-[28px] border border-gemini-borderLight dark:border-gemini-borderDark/80 shadow-lg focus-within:border-blue-500/50 transition-all">
+                        
+                        <!-- معاينة الصور المرفقة قبل الإرسال -->
+                        <div id="attachmentsPreview" class="hidden px-4 pt-3 flex flex-wrap gap-2"></div>
+
+                        <!-- حقل الكتابة -->
+                        <div class="px-5 pt-3.5 pb-1">
+                            <textarea id="promptInput" rows="1" placeholder="اسأل Gemini..." class="w-full bg-transparent resize-none outline-none text-base max-h-44 placeholder-gemini-subtextLight dark:placeholder-gemini-subtextDark leading-relaxed" oninput="autoResizeTextarea(this)" onkeydown="handleKeyDown(event)"></textarea>
+                        </div>
+
+                        <!-- شريط الأدوات أسفل مربع الإدخال -->
+                        <div class="flex items-center justify-between px-3 pb-2.5 pt-1">
+                            <div class="flex items-center gap-1">
+                                <!-- زر + لإضافة صور أو ملفات -->
+                                <div class="relative">
+                                    <button onclick="togglePlusMenu()" class="p-2 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-gemini-subtextLight dark:text-gemini-subtextDark transition" title="إضافة صور أو ملفات">
+                                        <span class="material-symbols-rounded text-[22px] block">add</span>
+                                    </button>
+                                    <!-- قائمة الإضافة المنبثقة -->
+                                    <div id="plusMenu" class="hidden absolute bottom-12 right-0 w-52 rounded-2xl bg-gemini-surfaceLight dark:bg-[#282a2c] border border-gemini-borderLight dark:border-gemini-borderDark shadow-xl py-1.5 z-30">
+                                        <button onclick="triggerImageUpload(); togglePlusMenu()" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition">
+                                            <span class="material-symbols-rounded text-[20px] text-blue-400">image</span>
+                                            <span>رفع صورة من الجهاز</span>
+                                        </button>
+                                        <button onclick="openCameraModal(); togglePlusMenu()" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition">
+                                            <span class="material-symbols-rounded text-[20px] text-purple-400">photo_camera</span>
+                                            <span>التقاط صورة بالكاميرا</span>
+                                        </button>
+                                        <button onclick="toggleScreenShare(); togglePlusMenu()" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition">
+                                            <span class="material-symbols-rounded text-[20px] text-emerald-400">present_to_all</span>
+                                            <span>مشاركة الشاشة</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- زر مشاركة الشاشة السريع -->
+                                <button onclick="toggleScreenShare()" class="p-2 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-gemini-subtextLight dark:text-gemini-subtextDark transition" title="مشاركة الشاشة">
+                                    <span class="material-symbols-rounded text-[21px] block">present_to_all</span>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <!-- زر المايكروفون للإملاء الصوتي -->
+                                <button id="micBtn" onclick="toggleVoiceDictation()" class="p-2 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-gemini-subtextLight dark:text-gemini-subtextDark transition" title="استخدام الميكروفون">
+                                    <span class="material-symbols-rounded text-[22px] block">mic</span>
+                                </button>
+
+                                <!-- زر Gemini Live (المحادثة الصوتية الحية) -->
+                                <button id="liveBtn" onclick="openLiveVoiceModal()" class="p-2 rounded-full bg-gemini-hoverLight dark:bg-[#282a2c] hover:opacity-90 text-gemini-textLight dark:text-gemini-textDark transition" title="التحدث المباشر (Live)">
+                                    <span class="material-symbols-rounded text-[22px] block">graphic_eq</span>
+                                </button>
+
+                                <!-- زر الإرسال -->
+                                <button id="sendBtn" onclick="sendMessage()" class="hidden p-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition">
+                                    <span class="material-symbols-rounded text-[20px] block">send</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-center text-[11px] text-gemini-subtextLight dark:text-gemini-subtextDark mt-2">
+                        يلتزم المساعد بالأنظمة والقوانين والمعايير الأخلاقية. قد يعرض معلومات غير دقيقة، لذا يُرجى التحقق من ردوده.
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- مدخل رفع الصور المخفي -->
+    <input type="file" id="imageFileInput" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event)">
+    <canvas id="captureCanvas" class="hidden"></canvas>
+
+    <!-- نافذة إعدادات مفتاح API -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-gemini-bgLight dark:bg-gemini-surfaceDark border border-gemini-borderLight dark:border-gemini-borderDark rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold">إعدادات الاتصال (Gemini API)</h3>
+                <button onclick="closeSettingsModal()" class="p-1.5 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark">
+                    <span class="material-symbols-rounded text-[20px] block">close</span>
+                </button>
+            </div>
+            <p class="text-sm text-gemini-subtextLight dark:text-gemini-subtextDark mb-4 leading-relaxed">
+                أدخل مفتاح <strong>Gemini API Key</strong> لتفعيل الذكاء الاصطناعي، قراءة الصور، ومشاركة الشاشة. يُحفظ المفتاح محلياً في متصفحك فقط.
+            </p>
+            <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-4 py-3 rounded-xl bg-gemini-surfaceLight dark:bg-gemini-bgDark border border-gemini-borderLight dark:border-gemini-borderDark outline-none focus:border-blue-500 text-sm mb-4 text-left" dir="ltr">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-full text-sm hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition">إلغاء</button>
+                <button onclick="saveApiKey()" class="px-5 py-2 rounded-full text-sm bg-blue-600 hover:bg-blue-500 text-white font-medium transition">حفظ المفتاح</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التقاط صورة من الكاميرا -->
+    <div id="cameraModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-gemini-surfaceDark border border-gemini-borderDark rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+            <div class="p-4 flex items-center justify-between border-b border-gemini-borderDark text-white">
+                <span class="font-medium">التقاط صورة</span>
+                <button onclick="closeCameraModal()" class="p-1 rounded-full hover:bg-white/10">
+                    <span class="material-symbols-rounded block">close</span>
+                </button>
+            </div>
+            <div class="bg-black aspect-video relative">
+                <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+            </div>
+            <div class="p-4 flex justify-center">
+                <button onclick="takeCameraSnapshot()" class="w-14 h-14 rounded-full bg-white border-4 border-gray-400 hover:scale-105 transition"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- واجهة Gemini Live الصوتية التفاعلية الكاملة -->
+    <div id="liveVoiceModal" class="hidden fixed inset-0 bg-[#131314] text-white z-50 flex flex-col justify-between p-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-rounded text-blue-400">graphic_eq</span>
+                <span class="font-medium text-lg">Gemini Live</span>
+            </div>
+            <span id="liveScreenBadge" class="hidden text-xs px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                مشاركة الشاشة نشطة
+            </span>
+        </div>
+
+        <div class="flex-1 flex flex-col items-center justify-center text-center relative">
+            <!-- الهالة المتوهجة -->
+            <div id="liveOrb" class="w-56 h-56 rounded-full live-orb opacity-85"></div>
+            <p id="liveStatusText" class="mt-8 text-xl font-medium text-gray-200">جاري الاستماع إليك...</p>
+            <p id="liveTranscriptText" class="mt-3 text-sm text-gray-400 max-w-md min-h-[24px]"></p>
+        </div>
+
+        <div class="flex items-center justify-center gap-6 pb-6">
+            <button onclick="toggleScreenShare()" class="w-14 h-14 rounded-full bg-[#282a2c] hover:bg-[#333537] flex items-center justify-center transition" title="مشاركة الشاشة أثناء المكالمة">
+                <span class="material-symbols-rounded text-[24px]">present_to_all</span>
+            </button>
+            <button onclick="closeLiveVoiceModal()" class="w-16 h-16 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center shadow-lg transition" title="إنهاء المحادثة الحية">
+                <span class="material-symbols-rounded text-[28px]">call_end</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ================= الإعدادات والمتغيرات الأساسية =================
+        let API_KEY = localStorage.getItem('AQ.Ab8RN6KLXGPLvD5zJzuGE_TMr8f0U8kchsiJ_rSqc6W85EKbsA') || '';
+        const MODEL_NAME = 'gemini-2.5-flash';
+
+        // تعليمات النظام لضمان الالتزام بالأنظمة والقوانين والأخلاق
+        const SYSTEM_INSTRUCTION = `أنت مساعد ذكاء اصطناعي متقدم بواجهة Gemini.
+قواعدك الأساسية:
+1. ساعد المستخدم في كل ما يطلبه بدقة وإبداع واحترافية (برمجة، تحليل صور، شرح محتوى الشاشة، كتابة، تلخيص، إجابة الأسئلة).
+2. التزم التزاماً تاماً بالقوانين والأنظمة والمعايير الأخلاقية؛ ارفض بأسلوب مهذب ومختصر أي طلب يتعلق بالاختراق غير المشروع، البرمجيات الخبيثة، الأذى، الاحتيال، أو مخالفة الأنظمة.
+3. عند إرفاق صورة أو لقطة شاشة، حللها بدقة واشرح تفاصيلها بوضوح باللغة العربية.
+4. نسّق إجاباتك بوضوح باستخدام Markdown وعناوين وقوائم وأكواد منظمة.`;
+
+        let currentChatId = null;
+        let chats = JSON.parse(localStorage.getItem('gemini_chats') || '[]');
+        let attachedImages = []; // { mimeType, base64, previewUrl }
+        let screenStream = null;
+        let cameraStream = null;
+        let recognition = null;
+        let isLiveActive = false;
+
+        // تهيئة Marked.js لتنسيق الأكواد
+        marked.setOptions({
+            breaks: true,
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    return hljs.highlight(code, { language: lang }).value;
+                }
+                return hljs.highlightAuto(code).value;
+            }
+        });
+
+        // عند تحميل الصفحة
+        window.onload = () => {
+            renderChatHistory();
+            if (!API_KEY) {
+                setTimeout(() => openSettingsModal(), 600);
+            }
+        };
+
+        // ================= إدارة الواجهة والمظهر =================
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth < 768) {
+                sidebar.classList.toggle('translate-x-full');
+                sidebar.classList.toggle('translate-x-0');
+            } else {
+                sidebar.classList.toggle('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            document.getElementById('themeIcon').textContent = isDark ? 'light_mode' : 'dark_mode';
+            document.getElementById('themeText').textContent = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
+            updateSendButtonVisibility();
+        }
+
+        function updateSendButtonVisibility() {
+            const text = document.getElementById('promptInput').value.trim();
+            const sendBtn = document.getElementById('sendBtn');
+            const liveBtn = document.getElementById('liveBtn');
+            if (text.length > 0 || attachedImages.length > 0) {
+                sendBtn.classList.remove('hidden');
+                liveBtn.classList.add('hidden');
+            } else {
+                sendBtn.classList.add('hidden');
+                liveBtn.classList.remove('hidden');
+            }
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function togglePlusMenu() {
+            document.getElementById('plusMenu').classList.toggle('hidden');
+        }
+
+        function openSettingsModal() {
+            document.getElementById('apiKeyInput').value = API_KEY;
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('apiKeyInput').value.trim();
+            if (val) {
+                API_KEY = val;
+                localStorage.setItem('gemini_api_key', val);
+                closeSettingsModal();
+            }
+        }
+
+        // ================= مشاركة الشاشة والتعرف عليها =================
+        async function toggleScreenShare() {
+            if (screenStream) {
+                stopScreenShare();
+                return;
+            }
+            try {
+                screenStream = await navigator.mediaDevices.getDisplayMedia({
+                    video: { cursor: "always" },
+                    audio: false
+                });
+                const video = document.getElementById('screenVideo');
+                video.srcObject = screenStream;
+                document.getElementById('screenShareFloating').classList.remove('hidden');
+                document.getElementById('liveScreenBadge').classList.remove('hidden');
+
+                screenStream.getVideoTracks()[0].onended = () => {
+                    stopScreenShare();
+                };
+            } catch (err) {
+                console.log('تم إلغاء مشاركة الشاشة:', err);
+            }
+        }
+
+        function stopScreenShare() {
+            if (screenStream) {
+                screenStream.getTracks().forEach(track => track.stop());
+                screenStream = null;
+            }
+            document.getElementById('screenShareFloating').classList.add('hidden');
+            document.getElementById('liveScreenBadge').classList.add('hidden');
+        }
+
+        function captureCurrentScreenFrame() {
+            if (!screenStream) return null;
+            const video = document.getElementById('screenVideo');
+            if (!video.videoWidth) return null;
+
+            const canvas = document.getElementById('captureCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            return {
+                mimeType: 'image/jpeg',
+                base64: dataUrl.split(',')[1],
+                previewUrl: dataUrl,
+                isScreen: true
+            };
+        }
+
+        function askAboutScreenNow() {
+            document.getElementById('promptInput').value = 'اشرح لي ما يظهر على شاشتي الآن وساعدني فيه';
+            sendMessage();
+        }
+
+        // ================= رفع الصور والكاميرا =================
+        function triggerImageUpload() {
+            document.getElementById('imageFileInput').click();
+        }
+
+        function handleImageFiles(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataUrl = e.target.result;
+                    attachedImages.push({
+                        mimeType: file.type,
+                        base64: dataUrl.split(',')[1],
+                        previewUrl: dataUrl
+                    });
+                    renderAttachmentsPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
+        }
+
+        function renderAttachmentsPreview() {
+            const container = document.getElementById('attachmentsPreview');
+            if (attachedImages.length === 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                updateSendButtonVisibility();
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = attachedImages.map((img, idx) => `
+                <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-gemini-borderLight dark:border-gemini-borderDark group">
+                    <img src="${img.previewUrl}" class="w-full h-full object-cover">
+                    <button onclick="removeAttachment(${idx})" class="absolute top-1 left-1 bg-black/70 text-white rounded-full p-0.5 opacity-90 hover:bg-red-600 transition">
+                        <span class="material-symbols-rounded text-[14px] block">close</span>
+                    </button>
+                </div>
+            `).join('');
+            updateSendButtonVisibility();
+        }
+
+        function removeAttachment(idx) {
+            attachedImages.splice(idx, 1);
+            renderAttachmentsPreview();
+        }
+
+        async function openCameraModal() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById('cameraVideo').srcObject = cameraStream;
+                document.getElementById('cameraModal').classList.remove('hidden');
+            } catch (err) {
+                alert('تعذر الوصول إلى الكاميرا. تأكد من منح الصلاحية للمتصفح.');
+            }
+        }
+
+        function closeCameraModal() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+            document.getElementById('cameraModal').classList.add('hidden');
+        }
+
+        function takeCameraSnapshot() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('captureCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            attachedImages.push({
+                mimeType: 'image/jpeg',
+                base64: dataUrl.split(',')[1],
+                previewUrl: dataUrl
+            });
+            renderAttachmentsPreview();
+            closeCameraModal();
+        }
+
+        // ================= إرسال الرسائل والتواصل مع Gemini API =================
+        function usePrompt(text) {
+            document.getElementById('promptInput').value = text;
+            sendMessage();
+        }
+
+        async function sendMessage(customText = null) {
+            if (!API_KEY) {
+                openSettingsModal();
+                return;
+            }
+
+            const inputEl = document.getElementById('promptInput');
+            const text = customText !== null ? customText : inputEl.value.trim();
+            
+            // التقاط لقطة شاشة تلقائياً إذا كانت مشاركة الشاشة مفعّلة
+            const screenShot = captureCurrentScreenFrame();
+            const imagesToSend = [...attachedImages];
+            if (screenShot) {
+                imagesToSend.push(screenShot);
+            }
+
+            if (!text && imagesToSend.length === 0) return;
+
+            // إنشاء محادثة جديدة إذا لم تكن موجودة
+            if (!currentChatId) {
+                currentChatId = Date.now().toString();
+                chats.unshift({
+                    id: currentChatId,
+                    title: text ? text.slice(0, 35) : 'تحليل صورة / شاشة',
+                    messages: []
+                });
+            }
+
+            const currentChat = chats.find(c => c.id === currentChatId);
+
+            // إظهار منطقة الرسائل وإخفاء شاشة الترحيب
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            const messagesList = document.getElementById('messagesList');
+            messagesList.classList.remove('hidden');
+
+            // تفريغ الإدخال
+            inputEl.value = '';
+            inputEl.style.height = 'auto';
+            attachedImages = [];
+            renderAttachmentsPreview();
+
+            // إضافة رسالة المستخدم للواجهة
+            const userMsgObj = {
+                role: 'user',
+                text: text,
+                images: imagesToSend.map(img => ({ previewUrl: img.previewUrl, isScreen: img.isScreen }))
+            };
+            currentChat.messages.push(userMsgObj);
+            appendMessageToUI(userMsgObj);
+            saveChats();
+            renderChatHistory();
+
+            // إضافة مؤشر تفكير Gemini
+            const loadingId = 'loading-' + Date.now();
+            appendThinkingIndicator(loadingId);
+
+            // تجهيز البيانات لـ Gemini API
+            const parts = [];
+            if (text) parts.push({ text: text });
+            imagesToSend.forEach(img => {
+                parts.push({
+                    inline_data: {
+                        mime_type: img.mimeType,
+                        data: img.base64
+                    }
+                });
+            });
+
+            // بناء سجل المحادثة النصي للسياق
+            const contents = currentChat.messages.slice(-10, -1).map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text || 'صورة مرفقة' }]
+            }));
+            contents.push({ role: 'user', parts: parts });
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+                        contents: contents
+                    })
+                });
+
+                const data = await response.json();
+                document.getElementById(loadingId)?.remove();
+
+                if (data.error) {
+                    throw new Error(data.error.message);
+                }
+
+                const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'عذراً، لم أتمكن من توليد إجابة.';
+                const aiMsgObj = { role: 'model', text: replyText };
+                currentChat.messages.push(aiMsgObj);
+                appendMessageToUI(aiMsgObj);
+                saveChats();
+
+                if (isLiveActive) {
+                    speakTextArabic(replyText);
+                }
+            } catch (error) {
+                document.getElementById(loadingId)?.remove();
+                appendMessageToUI({
+                    role: 'model',
+                    text: `**حدث خطأ في الاتصال:** ${error.message}\n\nتأكد من صحة مفتاح API في الإعدادات.`
+                });
+            }
+        }
+
+        function appendMessageToUI(msg) {
+            const messagesList = document.getElementById('messagesList');
+            const wrapper = document.createElement('div');
+
+            if (msg.role === 'user') {
+                wrapper.className = 'flex flex-col items-end gap-2';
+                let imagesHtml = '';
+                if (msg.images && msg.images.length > 0) {
+                    imagesHtml = `<div class="flex flex-wrap gap-2 justify-end">
+                        ${msg.images.map(img => `
+                            <div class="relative rounded-2xl overflow-hidden border border-gemini-borderLight dark:border-gemini-borderDark max-w-[220px]">
+                                <img src="${img.previewUrl}" class="max-h-44 object-cover">
+                                ${img.isScreen ? '<span class="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[10px] px-2 py-0.5 rounded-full">لقطة شاشة</span>' : ''}
+                            </div>
+                        `).join('')}
+                    </div>`;
+                }
+
+                wrapper.innerHTML = `
+                    ${imagesHtml}
+                    ${msg.text ? `<div class="bg-gemini-surfaceLight dark:bg-gemini-surfaceDark px-5 py-3 rounded-3xl rounded-tl-md max-w-[85%] text-[15px] leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.text)}</div>` : ''}
+                `;
+            } else {
+                wrapper.className = 'flex items-start gap-3.5';
+                const parsedHtml = marked.parse(msg.text);
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-1">
+                        <svg class="w-6 h-6 gemini-sparkle-gradient" viewBox="0 0 24 24">
+                            <path d="M12 2C12.3 7.5 16.5 11.7 22 12C16.5 12.3 12.3 16.5 12 22C11.7 16.5 7.5 12.3 2 12C7.5 11.7 11.7 7.5 12 2Z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="prose-gemini text-[15px] leading-relaxed">${parsedHtml}</div>
+                        <div class="flex items-center gap-1 mt-2 text-gemini-subtextLight dark:text-gemini-subtextDark">
+                            <button onclick="copyToClipboard(this, \`${encodeURIComponent(msg.text)}\`)" class="p-1.5 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition" title="نسخ الرد">
+                                <span class="material-symbols-rounded text-[18px] block">content_copy</span>
+                            </button>
+                            <button onclick="speakTextArabic(decodeURIComponent(\`${encodeURIComponent(msg.text)}\`))" class="p-1.5 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition" title="استماع للرد">
+                                <span class="material-symbols-rounded text-[18px] block">volume_up</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            messagesList.appendChild(wrapper);
+            enhanceCodeBlocks(wrapper);
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function appendThinkingIndicator(id) {
+            const messagesList = document.getElementById('messagesList');
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-center gap-3.5';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 gemini-sparkle-gradient thinking-star" viewBox="0 0 24 24">
+                        <path d="M12 2C12.3 7.5 16.5 11.7 22 12C16.5 12.3 12.3 16.5 12 22C11.7 16.5 7.5 12.3 2 12C7.5 11.7 11.7 7.5 12 2Z"/>
+                    </svg>
+                </div>
+                <span class="text-sm text-gemini-subtextLight dark:text-gemini-subtextDark animate-pulse">يفكر...</span>
+            `;
+            messagesList.appendChild(div);
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // إضافة شريط علوي وزر نسخ لكل كتلة كود برمجي
+        function enhanceCodeBlocks(container) {
+            container.querySelectorAll('pre').forEach(pre => {
+                if (pre.dataset.enhanced) return;
+                pre.dataset.enhanced = 'true';
+                const codeEl = pre.querySelector('code');
+                const rawCode = codeEl ? codeEl.innerText : '';
+                const langMatch = codeEl?.className.match(/language-(\w+)/);
+                const langName = langMatch ? langMatch[1] : 'code';
+
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between px-4 py-2 bg-[#282a2c] text-gray-300 text-xs font-mono border-b border-[#333537]';
+                header.innerHTML = `
+                    <span>${langName}</span>
+                    <button class="flex items-center gap-1 hover:text-white transition copy-code-btn">
+                        <span class="material-symbols-rounded text-[15px]">content_copy</span>
+                        <span>نسخ الكود</span>
+                    </button>
+                `;
+                header.querySelector('.copy-code-btn').onclick = function() {
+                    navigator.clipboard.writeText(rawCode);
+                    this.innerHTML = `<span class="material-symbols-rounded text-[15px] text-green-400">check</span><span>تم النسخ</span>`;
+                    setTimeout(() => {
+                        this.innerHTML = `<span class="material-symbols-rounded text-[15px]">content_copy</span><span>نسخ الكود</span>`;
+                    }, 2000);
+                };
+
+                pre.insertBefore(header, pre.firstChild);
+                if (codeEl) codeEl.style.padding = '1rem';
+                codeEl.style.display = 'block';
+                codeEl.style.overflowX = 'auto';
+            });
+        }
+
+        // ================= الصوت والمحادثة الحية (Gemini Live) =================
+        function toggleVoiceDictation() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert('متصفحك لا يدعم التعرف الصوتي المباشر.');
+                return;
+            }
+            const rec = new SpeechRecognition();
+            rec.lang = 'ar-SA';
+            const micBtn = document.getElementById('micBtn');
+            micBtn.classList.add('text-red-500', 'animate-pulse');
+
+            rec.onresult = (e) => {
+                const transcript = e.results[0][0].transcript;
+                const input = document.getElementById('promptInput');
+                input.value += (input.value ? ' ' : '') + transcript;
+                autoResizeTextarea(input);
+            };
+            rec.onend = () => micBtn.classList.remove('text-red-500', 'animate-pulse');
+            rec.start();
+        }
+
+        function openLiveVoiceModal() {
+            if (!API_KEY) {
+                openSettingsModal();
+                return;
+            }
+            isLiveActive = true;
+            document.getElementById('liveVoiceModal').classList.remove('hidden');
+            startLiveListeningLoop();
+        }
+
+        function closeLiveVoiceModal() {
+            isLiveActive = false;
+            window.speechSynthesis.cancel();
+            if (recognition) recognition.stop();
+            document.getElementById('liveVoiceModal').classList.add('hidden');
+        }
+
+        function startLiveListeningLoop() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition || !isLiveActive) return;
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.continuous = false;
+
+            document.getElementById('liveStatusText').textContent = 'تحدث الآن، أنا أستمع...';
+            document.getElementById('liveOrb').classList.remove('speaking');
+
+            recognition.onresult = (event) => {
+                const spokenText = event.results[0][0].transcript;
+                document.getElementById('liveTranscriptText').textContent = spokenText;
+                document.getElementById('liveStatusText').textContent = 'جاري التفكير...';
+                sendMessage(spokenText);
+            };
+
+            recognition.onerror = () => {
+                if (isLiveActive) setTimeout(startLiveListeningLoop, 800);
+            };
+
+            recognition.start();
+        }
+
+        function speakTextArabic(text) {
+            window.speechSynthesis.cancel();
+            const cleanText = text.replace(/[#*`]/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'ar-SA';
+            utterance.rate = 1.05;
+
+            if (isLiveActive) {
+                document.getElementById('liveStatusText').textContent = 'يتحدث Gemini...';
+                document.getElementById('liveOrb').classList.add('speaking');
+                utterance.onend = () => {
+                    if (isLiveActive) startLiveListeningLoop();
+                };
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ================= إدارة سجل المحادثات =================
+        function startNewChat() {
+            currentChatId = null;
+            document.getElementById('messagesList').innerHTML = '';
+            document.getElementById('messagesList').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            renderChatHistory();
+        }
+
+        function loadChat(id) {
+            const chat = chats.find(c => c.id === id);
+            if (!chat) return;
+            currentChatId = id;
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            const messagesList = document.getElementById('messagesList');
+            messagesList.classList.remove('hidden');
+            messagesList.innerHTML = '';
+            chat.messages.forEach(m => appendMessageToUI(m));
+            renderChatHistory();
+        }
+
+        function deleteChat(e, id) {
+            e.stopPropagation();
+            chats = chats.filter(c => c.id !== id);
+            saveChats();
+            if (currentChatId === id) startNewChat();
+            else renderChatHistory();
+        }
+
+        function saveChats() {
+            localStorage.setItem('gemini_chats', JSON.stringify(chats));
+        }
+
+        function renderChatHistory() {
+            const list = document.getElementById('chatHistoryList');
+            list.innerHTML = chats.map(chat => `
+                <div onclick="loadChat('${chat.id}')" class="group flex items-center justify-between px-3 py-2 rounded-full text-sm cursor-pointer transition ${chat.id === currentChatId ? 'bg-blue-500/15 text-blue-400 font-medium' : 'hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-gemini-textLight dark:text-gemini-textDark'}">
+                    <div class="flex items-center gap-2.5 truncate">
+                        <span class="material-symbols-rounded text-[18px] shrink-0">chat_bubble_outline</span>
+                        <span class="truncate">${escapeHtml(chat.title)}</span>
+                    </div>
+                    <button onclick="deleteChat(event, '${chat.id}')" class="opacity-0 group-hover:opacity-100 p-1 rounded-full hover:text-red-400 transition">
+                        <span class="material-symbols-rounded text-[16px] block">delete</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // أدوات مساعدة
+        function copyToClipboard(btn, encodedText) {
+            navigator.clipboard.writeText(decodeURIComponent(encodedText));
+            const icon = btn.querySelector('span');
+            icon.textContent = 'check';
+            setTimeout(() => icon.textContent = 'content_copy', 1800);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+    </script>
+</body>
+</html>
